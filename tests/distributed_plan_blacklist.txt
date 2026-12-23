@@ -172,7 +172,10 @@
 05443_merge_tree_lazy_materialization_partial_result
 05875_lazy_materialization_async_read_streams
 05876_lazy_materialization_for_join_reread
+06071_lazy_materialization_limit_with_ties
+06072_lazy_materialization_array_join
 06134_lazy_materialization_global_row_index_column
+06322_lazy_materialization_for_join_through_sort_and_limit
 
     A serialized plan cannot resolve an executable or WebAssembly UDF (`UNKNOWN_FUNCTION`), https://github.com/ClickHouse/ClickHouse/issues/138434
 02252_executable_user_defined_function_short_circuit
@@ -1084,6 +1087,7 @@
 06210_regexp_bitstream_alternatives
 06211_join_bloom_filter_built_by_join_any_semi
 06212_join_bloom_filter_built_by_join_no_index_analysis
+06373_adaptive_aggregator_frozen_compiled_functions
 
     The spills of the tasks are not in the `ProfileEvents` of the query, or the distributed plan turns off `use_concurrency_control`
 03772_temporary_files_codec
@@ -1340,6 +1344,7 @@
 03595_funcs_on_zero
 04042_some_keyword
 04262_singleValueOrNull_json_deserialize
+05368_simple_aggregate_function_inside_nullable
 05479_aggregate_merge_or_null
 05980_adaptive_aggregator_combine_repeated_rows
 
@@ -1453,7 +1458,6 @@
     A column or a constant whose type contains `Nothing` cannot go through an exchange (`NOT_IMPLEMENTED`), https://github.com/ClickHouse/ClickHouse/issues/141489
 01787_arena_assert_column_nothing
 03799_array_autocorrelation
-04324_if_const_nothing_no_logical_error
 
     A direct join with `PREWHERE ... IN (subquery)` on its right table throws `Cannot ship an IN-subquery set`, https://github.com/ClickHouse/ClickHouse/issues/141485
 04510_direct_join_merge_tree_prewhere_clone
@@ -1636,13 +1640,7 @@
 06219_partial_result_on_first_cancel_query_settings
 06251_whatif_statement_read_limit_share
 
-    With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, a correlated `count()` or `uniqExact()` over an empty group is `NULL` instead of `0` (#111832 fixed only the buffered path), and a `LATERAL` join with `join_algorithm = 'direct'` throws `NOT_IMPLEMENTED`, https://github.com/ClickHouse/ClickHouse/issues/144863
-03411_analyzer_scalar_correlated_subquery
-03448_analyzer_correlated_subquery_in_projection
-03538_analyzer_correlated_query_collect_columns_fix
-03574_analyzer_merge_filter_into_join_bug
-03709_tuple_inside_nullable_basic
-04512_correlated_subquery_cross_join_aggregate_dedup
+    With `correlated_subqueries_use_in_memory_buffer = 0`, which `make_distributed_plan` sets, an expression over a correlated `count()` (`count() + 100`, `[count()]`) over an empty group is `NULL` instead of the value for `0` (#145085 fixed only the bare `count()` and `uniqExact()`), and a `LATERAL` join with `join_algorithm = 'direct'` throws `NOT_IMPLEMENTED`, https://github.com/ClickHouse/ClickHouse/issues/144863
 04630_correlated_scalar_count_empty_group
 
     The type name of an aggregate state with a `DateTime64(9)` parameter after 2001-09-09 cannot be parsed back, so an exchange fails to read the state, https://github.com/ClickHouse/ClickHouse/issues/145475
